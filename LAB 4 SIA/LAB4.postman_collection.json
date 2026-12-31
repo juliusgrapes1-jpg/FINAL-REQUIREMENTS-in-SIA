@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "LAB 4 SIA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "maria_id", "value": "" },
+    { "key": "admin_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Register Maria (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/register",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Maria\",\n  \"email\": \"maria@lab.com\",\n  \"password\": \"user123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "2. Register Admin (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/register",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@lab.com\",\n  \"password\": \"admin123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "3. Login Admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "if (d.token) {",
+              "  pm.collectionVariables.set('token', d.token);",
+              "  pm.collectionVariables.set('admin_id', d.user.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@lab.com\",\n  \"password\": \"admin123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "4. Get Users with token (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const list = pm.response.json();",
+              "const m = Array.isArray(list) && list.find(u => u.email === 'maria@lab.com');",
+              "if (m) pm.collectionVariables.set('maria_id', m.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/users",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "5. Get Users without token (401)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/users",
+        "header": []
+      }
+    },
+    {
+      "name": "6. Update Maria (200)",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/users/{{maria_id}}",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Maria Santos\",\n  \"email\": \"maria@lab.com\",\n  \"role\": \"user\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "7. Delete Maria (204)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/users/{{maria_id}}",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "8. Delete own admin (403)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/users/{{admin_id}}",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    }
+  ]
+}
